@@ -17,19 +17,34 @@ import { brand, font, useTheme } from '@/theme';
 const PHONE = { width: 393, height: 852 };
 const INSETS = { top: 54, bottom: 30, left: 0, right: 0 };
 
+function isRealPhone() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) < 500;
+}
+
 export function DeviceFrame({ children }: { children: ReactNode }) {
   const win = useWindowDimensions();
-  const framed = Platform.OS === 'web' && win.width >= 720 && win.height >= 600;
+  const framed = Platform.OS === 'web' && !isRealPhone();
   if (!framed) return <>{children}</>;
 
-  const height = Math.min(PHONE.height, win.height - 40);
-  const screen = { width: PHONE.width, height };
-  const showIntro = win.width >= 1060;
+  // The screen always keeps true iPhone proportions; the whole device is scaled
+  // (CSS zoom keeps pointer coordinates consistent) to fit small windows.
+  const screen = PHONE;
+  const showIntro = win.width >= 1060 && win.height >= 760;
+  const availW = win.width - 40 - (showIntro ? 380 + 72 : 0);
+  const availH = win.height - 40;
+  const scale = Math.min(1, availW / (PHONE.width + 20), availH / (PHONE.height + 20));
 
   return (
     <View style={styles.stage}>
       {showIntro ? <Intro /> : null}
-      <View style={[styles.phone, { width: screen.width + 20, height: screen.height + 20 }]}>
+      <View
+        style={[
+          styles.phone,
+          { width: screen.width + 20, height: screen.height + 20 },
+          // @ts-expect-error web-only CSS property
+          { zoom: scale },
+        ]}>
         <View style={[styles.screen, screen]}>
           <SafeAreaInsetsContext.Provider value={INSETS}>
             <SafeAreaFrameContext.Provider value={{ x: 0, y: 0, ...screen }}>
