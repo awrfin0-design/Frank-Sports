@@ -131,3 +131,9 @@ The prototype keeps data in `src/store/app.ts` and `src/data/mock.ts`. To connec
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint, including the React Compiler rules |
 | `npm run preview:build` | build the browser preview into `dist/` |
+
+## Standalone demo file
+
+`prototype/Rally-Prototype.html` is a single self-contained file (app code and fonts inlined, no network
+needed). Double-click it to open it in any browser. Regenerate it with `npm run preview:build`, which
+writes `dist/rally-prototype.html`.

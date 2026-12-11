@@ -7,10 +7,16 @@ import { create } from 'zustand';
  * (onboarding, court headers) ask for light content; everything else follows
  * the theme.
  */
-type Chrome = { lightContent: boolean | null; set: (v: boolean | null) => void };
+type Chrome = {
+  lightContent: boolean | null;
+  /** True while the launch intro covers the screen. */
+  intro: boolean;
+  set: (v: boolean | null) => void;
+};
 
 export const useChrome = create<Chrome>()((set) => ({
   lightContent: null,
+  intro: false,
   set: (lightContent) => set({ lightContent }),
 }));
 

@@ -9,11 +9,12 @@ import { Stack as JSStack } from 'expo-router/js-stack';
 import { Stack as NativeStack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { DeviceFrame } from '@/components/device-frame';
+import { LaunchIntro } from '@/components/launch-intro';
 import { Toast } from '@/components/toast';
 import { useChrome } from '@/store/chrome';
 import { useSettings } from '@/store/settings';
@@ -30,6 +31,8 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts(nativeFonts);
   const hydrated = useSettings((s) => s.hydrated);
   const ready = fontsLoaded && hydrated;
+  const [intro, setIntro] = useState(true);
+  const endIntro = useCallback(() => setIntro(false), []);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -38,7 +41,10 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <RallyThemeProvider>
-        <DeviceFrame>{ready ? <Navigation /> : <Blank />}</DeviceFrame>
+        <DeviceFrame>
+          {ready ? <Navigation /> : <Blank />}
+          {intro && ready ? <LaunchIntro onDone={endIntro} /> : null}
+        </DeviceFrame>
       </RallyThemeProvider>
     </GestureHandlerRootView>
   );
